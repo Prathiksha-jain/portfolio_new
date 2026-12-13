@@ -49,9 +49,7 @@ html.lenis body {
 }
 
 body {
-  background: radial-gradient(1200px 800px at 75% -10%, #1a1440 0%, transparent 60%),
-    radial-gradient(900px 700px at -10% 60%, #0b2338 0%, transparent 60%), var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 16px;
@@ -110,6 +108,9 @@ main {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  /* Background glow lives on this fixed layer so scrolling never repaints it */
+  background: radial-gradient(1200px 800px at 75% -10%, #1a1440 0%, transparent 60%),
+    radial-gradient(900px 700px at -10% 60%, #0b2338 0%, transparent 60%), var(--bg);
 }
 .world canvas {
   display: block;
@@ -123,6 +124,7 @@ main {
   background: radial-gradient(ellipse at center, transparent 45%, rgba(3, 3, 10, 0.75) 100%);
 }
 
+/* Living film grain */
 .grain {
   position: fixed;
   inset: -50%;
@@ -370,7 +372,6 @@ main {
 .wi {
   display: inline-block;
   transform-origin: 50% 100%;
-  will-change: transform;
 }
 
 .btn {
@@ -1721,6 +1722,46 @@ main {
 }
 
 @media (max-width: 820px) {
+  /* Readability on phones: brighter body text, more solid cards */
+  :root {
+    --muted: #b9b7d6;
+    --glass: rgba(12, 12, 30, 0.8);
+  }
+  .nav {
+    background: rgba(10, 10, 28, 0.8);
+  }
+  .section {
+    padding-top: 96px;
+    padding-bottom: 96px;
+  }
+  .sec-title {
+    font-size: clamp(38px, 11vw, 60px);
+    line-height: 1.02;
+  }
+  .sec-title--xl {
+    font-size: clamp(42px, 12.5vw, 68px);
+  }
+  .sec-num {
+    font-size: clamp(110px, 32vw, 170px);
+  }
+  .sec-sub,
+  .about__body,
+  .hero__intro,
+  .mini-card p,
+  .tl-card p,
+  .pcard__details {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .about__lead {
+    font-size: 21px;
+  }
+  .marquee {
+    padding: 36px 0;
+  }
+  .marquee__track span {
+    font-size: 20px;
+  }
   .hero {
     align-items: flex-end;
     padding-bottom: 110px;

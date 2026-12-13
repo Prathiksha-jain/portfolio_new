@@ -105,14 +105,14 @@ export default function Projects() {
     mm.add("(max-width: 820px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.utils.toArray(".ring__card", root.current).forEach((card) => {
         gsap.from(card, {
-          y: 100,
-          z: -300,
-          rotateX: 35,
+          y: 60,
+          z: -200,
+          rotateX: 22,
           opacity: 0,
           transformPerspective: 1000,
-          duration: 1.3,
-          ease: "expo.out",
-          scrollTrigger: { trigger: card, start: "top 90%", once: true },
+          duration: 1.7,
+          ease: "power3.out",
+          scrollTrigger: { trigger: card, start: "top 95%", once: true },
         });
       });
     });

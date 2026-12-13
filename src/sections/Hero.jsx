@@ -11,19 +11,19 @@ export default function Hero({ ready }) {
     if (!ready || prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       gsap
-        .timeline({ defaults: { ease: "expo.out" } })
+        .timeline({ defaults: { ease: "power3.out" } })
         .from(".hero__title .wi", {
-          yPercent: 120,
-          rotateX: -100,
-          z: -300,
+          yPercent: 110,
+          rotateX: -95,
+          z: -220,
           opacity: 0,
-          duration: 1.6,
-          stagger: 0.045,
+          duration: 1.9,
+          stagger: 0.05,
         })
         .from(
           ".hero [data-intro]",
-          { y: 50, rotateX: 40, opacity: 0, duration: 1.3, stagger: 0.1, transformPerspective: 900 },
-          "-=1.1"
+          { y: 40, rotateX: 30, opacity: 0, duration: 1.6, stagger: 0.12, transformPerspective: 900 },
+          "-=1.3"
         )
         .from(".hero__scroll", { opacity: 0, y: 20, duration: 1 }, "-=0.8");
     }, root);
@@ -34,16 +34,17 @@ export default function Hero({ ready }) {
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
+      // Sink back into the 3D scene as you scroll away
       gsap.to(".hero__inner", {
-        yPercent: -18,
-        z: -420,
-        rotateX: 18,
+        yPercent: -16,
+        z: -380,
+        rotateX: 16,
         opacity: 0,
-        filter: "blur(6px)",
+        filter: "blur(5px)",
         transformPerspective: 1200,
         transformOrigin: "50% 100%",
         ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 1 },
       });
     }, root);
     return () => ctx.revert();

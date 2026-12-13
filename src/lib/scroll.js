@@ -62,7 +62,15 @@ export function initScroll() {
 
   let tick = null;
   if (!prefersReducedMotion()) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    // lerp-based smoothing glides and settles gently; touch keeps native
+    // momentum scrolling, which is already smooth and cheaper on phones.
+    lenis = new Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1,
+      syncTouch: false,
+    });
     lenis.on("scroll", (e) => {
       scrollState.velocity = e.velocity;
       ScrollTrigger.update();
@@ -96,7 +104,12 @@ export function initScroll() {
     const target = id === "#" || id === "#top" ? 0 : document.querySelector(id);
     if (target === null) return;
     e.preventDefault();
-    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.6 });
+    if (lenis)
+      lenis.scrollTo(target, {
+        offset: 0,
+        duration: 1.8,
+        easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+      });
     else if (target === 0) window.scrollTo({ top: 0 });
     else target.scrollIntoView();
   };

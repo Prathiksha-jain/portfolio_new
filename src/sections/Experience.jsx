@@ -22,8 +22,9 @@ export default function Experience() {
         gsap.from(node, {
           scale: 0,
           rotate: 180,
-          duration: 0.9,
-          ease: "back.out(2)",
+          opacity: 0,
+          duration: 1.4,
+          ease: "power3.out",
           scrollTrigger: { trigger: node, start: "top 70%", once: true },
         });
       });

@@ -39,7 +39,7 @@ export const about = {
   stats: [
     { value: 9.3, decimals: 1, suffix: "", label: "B.E. CGPA" },
     { value: 350, decimals: 0, suffix: "+", label: "LeetCode solved" },
-    { value: 98, decimals: 0, suffix: "%", label: "Translator success rate" },
+    { value: 3, decimals: 0, suffix: "", label: "Certifications" },
   ],
 };
 

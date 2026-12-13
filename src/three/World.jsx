@@ -217,7 +217,7 @@ const fragmentShader = /* glsl */ `
 /* ------------------------ Morphing cloud ----------------------- */
 function MorphParticles() {
   const mobile = isMobile();
-  const count = mobile ? 3500 : 8000;
+  const count = mobile ? 5000 : 12000;
   const group = useRef();
   const mat = useRef();
   const { camera } = useThree();
@@ -260,7 +260,8 @@ function MorphParticles() {
     u.uMorph.value = THREE.MathUtils.damp(u.uMorph.value, s, 3.2, dt);
     u.uOpacity.value = THREE.MathUtils.damp(
       u.uOpacity.value,
-      blend(SECTION_OPACITY, s) * (mobile ? 0.8 : 1),
+      // Dimmer on phones, where text sits right over the particles
+      blend(SECTION_OPACITY, s) * (mobile ? (s < 0.5 ? 0.85 : 0.6) : 1),
       3,
       dt
     );
@@ -534,7 +535,7 @@ export default function World() {
     <div className="world" aria-hidden="true">
       <Canvas
         camera={{ position: [0, 0, 8], fov: 45, near: 0.1, far: 100 }}
-        dpr={[1, 1.5]}
+        dpr={[1, 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
         <ambientLight intensity={0.6} />
