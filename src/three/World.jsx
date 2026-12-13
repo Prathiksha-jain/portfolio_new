@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Float, MeshDistortMaterial } from "@react-three/drei";
+import { Float, Html, MeshDistortMaterial } from "@react-three/drei";
 import * as THREE from "three";
 import { pointer, scrollState } from "../lib/scroll.js";
 
@@ -9,9 +9,10 @@ import { pointer, scrollState } from "../lib/scroll.js";
  * [data-scene] sections: hero, about, skills, projects, experience,
  * contact. Values are blended continuously as you scroll.
  * ------------------------------------------------------------- */
-const SECTION_X = [1.9, 2.4, 0, 0, -3.4, 0];
+// About (1) sits behind the photo card on the left, away from the text.
+const SECTION_X = [1.9, -3.2, 0, 0, -3.4, 0];
 // Particles stay bright in the hero, then dim behind text-heavy sections.
-const SECTION_OPACITY = [0.95, 0.5, 0.42, 0.55, 0.4, 0.45];
+const SECTION_OPACITY = [0.95, 0.32, 0.42, 0.55, 0.4, 0.45];
 const CAM_Z = [8, 9, 10.5, 9.5, 9, 8.5];
 const PALETTE = [
   ["#8b7bff", "#4de1ff"],
@@ -54,8 +55,8 @@ function buildShapes(count) {
   const clusters = Array.from({ length: 9 }, () => [
     (Math.random() - 0.5) * 7,
     (Math.random() - 0.5) * 5,
-    (Math.random() - 0.5) * 4,
-    0.25 + Math.random() * 0.45,
+    (Math.random() - 0.5) * 4 - 2,
+    0.45 + Math.random() * 0.5,
   ]);
 
   for (let i = 0; i < count; i++) {
@@ -75,7 +76,7 @@ function buildShapes(count) {
 
     // 1 — About: embedding space — dense semantic clusters + sparse noise
     {
-      if (r < 0.88) {
+      if (r < 0.7) {
         const c = clusters[i % clusters.length];
         shapes[1].set([c[0] + gauss() * c[3], c[1] + gauss() * c[3], c[2] + gauss() * c[3]], k);
       } else {
@@ -317,29 +318,108 @@ function MorphParticles() {
   );
 }
 
-/* ---------------------------- Core ----------------------------- */
+/* ------------------------- AI Agent ---------------------------- *
+ * A glowing agent "brain" that orchestrates tools: six tool nodes
+ * orbit the core, each wired to it by a beam. Pulses run out along
+ * a beam (a tool call), the node lights up, and a result pulse runs
+ * back — like an agent planning, retrieving and reasoning.
+ * ------------------------------------------------------------- */
+const TOOLS = [
+  { name: "plan()", color: "#8b7bff", r: 2.75, tilt: [0.5, 0, 0.2], speed: 0.32, off: 0.0 },
+  { name: "retrieve()", color: "#4de1ff", r: 3.05, tilt: [-0.35, 0, -0.4], speed: 0.27, off: 0.17 },
+  { name: "memory()", color: "#7cffc4", r: 2.9, tilt: [1.1, 0, 0.5], speed: 0.3, off: 0.33 },
+  { name: "tools()", color: "#ff8fb1", r: 3.2, tilt: [-0.9, 0, 0.9], speed: 0.24, off: 0.5 },
+  { name: "reason()", color: "#c084fc", r: 2.65, tilt: [0.2, 0, -1.0], speed: 0.35, off: 0.67 },
+  { name: "evaluate()", color: "#ffd27c", r: 3.1, tilt: [-0.6, 0, -0.1], speed: 0.29, off: 0.83 },
+];
+
 function Core() {
   const mobile = isMobile();
   const root = useRef();
   const shell = useRef();
   const ringA = useRef();
   const ringB = useRef();
+  const scan = useRef();
   const intro = useRef(0);
+  const nodeRefs = useRef([]);
+  const outRefs = useRef([]);
+  const backRefs = useRef([]);
+  const labelRefs = useRef([]);
+  const lines = useRef();
+
+  const orbits = useMemo(
+    () =>
+      TOOLS.map((t) => ({
+        ...t,
+        q: new THREE.Quaternion().setFromEuler(new THREE.Euler(...t.tilt)),
+        col: new THREE.Color(t.color),
+      })),
+    []
+  );
+  const lineGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TOOLS.length * 6), 3));
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(TOOLS.length * 6), 3));
+    return g;
+  }, []);
+  const tmp = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame((state, dt) => {
+    const t = state.clock.elapsedTime;
+    const pos = lineGeo.attributes.position.array;
+    const colr = lineGeo.attributes.color.array;
+
+    orbits.forEach((o, i) => {
+      const a = t * o.speed * 0.9 + o.off * Math.PI * 2;
+      tmp.set(Math.cos(a) * o.r, Math.sin(a * 1.7) * 0.35, Math.sin(a) * o.r).applyQuaternion(o.q);
+
+      // Call cycle: out (0–.42) → node active (.42–.58) → result back (.58–1)
+      const p = (t * 0.22 + o.off) % 1;
+      const active = Math.max(0, 1 - Math.abs(p - 0.5) / 0.12);
+      const node = nodeRefs.current[i];
+      node.position.copy(tmp);
+      node.scale.setScalar(1 + active * 0.9);
+      node.rotation.x += dt * 1.2;
+      node.rotation.y += dt * 0.8;
+
+      const out = outRefs.current[i];
+      out.visible = p < 0.42;
+      out.position.copy(tmp).multiplyScalar(p / 0.42);
+      const back = backRefs.current[i];
+      back.visible = p > 0.58;
+      back.position.copy(tmp).multiplyScalar(1 - (p - 0.58) / 0.42);
+
+      pos.set([0, 0, 0, tmp.x, tmp.y, tmp.z], i * 6);
+      const b = 0.25 + active * 0.75 + (p < 0.42 || p > 0.58 ? 0.15 : 0);
+      colr.set([o.col.r * b * 0.6, o.col.g * b * 0.6, o.col.b * b * 0.6, o.col.r * b, o.col.g * b, o.col.b * b], i * 6);
+
+      const label = labelRefs.current[i];
+      if (label) label.classList.toggle("is-active", active > 0.2);
+    });
+    lineGeo.attributes.position.needsUpdate = true;
+    lineGeo.attributes.color.needsUpdate = true;
+
+    // "Thinking" scan ring sweeping the core
+    const sy = Math.sin(t * 1.4) * 1.05;
+    scan.current.position.y = sy;
+    scan.current.scale.setScalar(Math.sqrt(Math.max(0.05, 1 - (sy / 1.3) ** 2)));
+  });
 
   useFrame((state, dt) => {
     const s = scrollState.section;
     intro.current = Math.min(1, intro.current + dt * 0.6);
     const ease = 1 - Math.pow(1 - intro.current, 3);
     const vis = Math.max(0, 1 - s * 1.2);
-    const scale = (mobile ? 0.72 : 1.15) * ease * (0.2 + 0.8 * vis);
+    const scale = (mobile ? 0.62 : 0.95) * ease * (0.2 + 0.8 * vis);
     const r = root.current;
     r.scale.setScalar(Math.max(scale, 0.0001));
     r.visible = vis > 0.01;
-    const baseX = mobile ? 0 : 2.2;
+    const baseX = mobile ? 0 : 2.9;
     r.position.x = THREE.MathUtils.damp(r.position.x, baseX + s * 2, 3, dt);
     r.position.y = THREE.MathUtils.damp(r.position.y, (mobile ? 3.1 : 0) + s * 2.5, 3, dt);
-    r.rotation.y = state.clock.elapsedTime * 0.25 + pointer.x * 0.4;
+    r.rotation.y = state.clock.elapsedTime * 0.12 + pointer.x * 0.4;
     r.rotation.x = -pointer.y * 0.3;
+    labelRefs.current.forEach((el) => el && (el.style.opacity = String(vis)));
 
     shell.current.rotation.x += dt * 0.15;
     shell.current.rotation.z -= dt * 0.1;
@@ -349,9 +429,60 @@ function Core() {
 
   return (
     <group ref={root}>
-      <Float speed={1.6} rotationIntensity={0.4} floatIntensity={0.8}>
+      <Float speed={1.6} rotationIntensity={0.25} floatIntensity={0.6}>
+        {/* Beams from the agent to each tool */}
+        <lineSegments ref={lines} geometry={lineGeo}>
+          <lineBasicMaterial vertexColors transparent opacity={0.9} blending={THREE.AdditiveBlending} depthWrite={false} />
+        </lineSegments>
+
+        {orbits.map((o, i) => (
+          <group key={o.name}>
+            <group ref={(el) => (nodeRefs.current[i] = el)}>
+              <mesh>
+                <octahedronGeometry args={[0.15, 0]} />
+                <meshBasicMaterial color={o.color} toneMapped={false} />
+              </mesh>
+              <mesh>
+                <sphereGeometry args={[0.32, 16, 16]} />
+                <meshBasicMaterial
+                  color={o.color}
+                  transparent
+                  opacity={0.18}
+                  blending={THREE.AdditiveBlending}
+                  depthWrite={false}
+                  toneMapped={false}
+                />
+              </mesh>
+              {!mobile && (
+                <Html center distanceFactor={9} zIndexRange={[1, 0]} style={{ pointerEvents: "none" }}>
+                  <div
+                    className="agent-label"
+                    style={{ "--c": o.color }}
+                    ref={(el) => (labelRefs.current[i] = el)}
+                  >
+                    {o.name}
+                  </div>
+                </Html>
+              )}
+            </group>
+            <mesh ref={(el) => (outRefs.current[i] = el)}>
+              <sphereGeometry args={[0.06, 10, 10]} />
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+            <mesh ref={(el) => (backRefs.current[i] = el)}>
+              <sphereGeometry args={[0.07, 10, 10]} />
+              <meshBasicMaterial color={o.color} />
+            </mesh>
+          </group>
+        ))}
+
+        <mesh ref={scan} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[1.3, 0.015, 8, 96]} />
+          <meshBasicMaterial color="#7cffc4" transparent opacity={0.9} />
+        </mesh>
+
         <mesh>
-          <icosahedronGeometry args={[1.25, 32]} />
+          <icosahedronGeometry args={[1.25, 20]} />
           <MeshDistortMaterial
             color="#6d5dfc"
             emissive="#2a1b7a"

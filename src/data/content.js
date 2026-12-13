@@ -8,7 +8,7 @@ export const personal = {
   location: "Bengaluru, India",
   email: "prathikshajain0007@gmail.com",
   github: "https://github.com/Prathiksha-jain",
-  linkedin: "https://www.linkedin.com/in/prathiksha-jain-7bb495226/",
+  linkedin: "https://www.linkedin.com/in/er-prathiksha-jain-7bb495226/",
   youtube: "https://www.youtube.com/@beforeifade",
   intro:
     "AI Engineer building end-to-end Generative AI applications — intelligent agents, RAG pipelines and LLM-powered enterprise solutions that run on real hardware for real businesses.",
@@ -39,7 +39,7 @@ export const about = {
   stats: [
     { value: 9.3, decimals: 1, suffix: "", label: "B.E. CGPA" },
     { value: 350, decimals: 0, suffix: "+", label: "LeetCode solved" },
-    { value: 51, decimals: 0, suffix: "/52", label: "Translation eval" },
+    { value: 98, decimals: 0, suffix: "%", label: "Translator success rate" },
   ],
 };
 
@@ -109,7 +109,7 @@ export const projects = [
     description:
       "Privacy-first translation of enterprise documents using locally hosted AI models — no external services.",
     details:
-      "Benchmarked translation models and quantised LLMs on CPU and GPU, built structured evaluation sets and tuned prompts to reach 51 of 52 successful cases.",
+      "Benchmarked translation models and quantised LLMs on CPU and GPU, built structured evaluation sets and tuned prompts to a 98% success rate (51 of 52 test cases).",
     tech: ["Hugging Face", "Qwen", "MADLAD-400", "Ollama", "GPU Inference"],
     github: null,
     hue: 190,
