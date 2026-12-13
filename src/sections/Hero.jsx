@@ -1,0 +1,89 @@
+import { useEffect, useRef } from "react";
+import Split from "../components/Split.jsx";
+import { gsap, prefersReducedMotion } from "../lib/scroll.js";
+import { personal } from "../data/content.js";
+
+export default function Hero({ ready }) {
+  const root = useRef(null);
+
+  // Entrance once the loader curtain opens
+  useEffect(() => {
+    if (!ready || prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap
+        .timeline({ defaults: { ease: "expo.out" } })
+        .from(".hero__title .wi", {
+          yPercent: 120,
+          rotateX: -100,
+          z: -300,
+          opacity: 0,
+          duration: 1.6,
+          stagger: 0.045,
+        })
+        .from(
+          ".hero [data-intro]",
+          { y: 50, rotateX: 40, opacity: 0, duration: 1.3, stagger: 0.1, transformPerspective: 900 },
+          "-=1.1"
+        )
+        .from(".hero__scroll", { opacity: 0, y: 20, duration: 1 }, "-=0.8");
+    }, root);
+    return () => ctx.revert();
+  }, [ready]);
+
+  // As you scroll away, the hero sinks back into the scene
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.to(".hero__inner", {
+        yPercent: -18,
+        z: -420,
+        rotateX: 18,
+        opacity: 0,
+        filter: "blur(6px)",
+        transformPerspective: 1200,
+        transformOrigin: "50% 100%",
+        ease: "none",
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section id="home" className="hero" data-scene ref={root}>
+      <div className="hero__inner">
+        <p className="eyebrow" data-intro>
+          <span className="pulse" /> Available for opportunities
+        </p>
+        <h1 className="hero__title" aria-label={personal.name}>
+          <Split text={personal.first.toUpperCase()} chars className="hero__line" aria-hidden="true" />
+          <Split
+            text={personal.last.toUpperCase()}
+            chars
+            className="hero__line hero__line--outline"
+            aria-hidden="true"
+          />
+        </h1>
+        <p className="hero__role" data-intro>
+          I build things where <em>technology</em> meets <em>creativity</em>.
+        </p>
+        <p className="hero__intro" data-intro>
+          {personal.intro}
+        </p>
+        <div className="hero__cta" data-intro>
+          <a href="#projects" className="btn btn--primary">
+            Explore my work <span aria-hidden="true">↗</span>
+          </a>
+          <a href="#contact" className="btn btn--ghost">
+            Get in touch
+          </a>
+        </div>
+      </div>
+
+      <div className="hero__scroll" aria-hidden="true">
+        <span>Scroll to explore</span>
+        <i />
+      </div>
+    </section>
+  );
+}
