@@ -1793,9 +1793,57 @@ main {
   .stat__label {
     font-size: 9.5px;
   }
+  /* Skills cards grow to fit their content on phones: both faces share
+     one grid cell, so the card is as tall as its longest side and still
+     flips in 3D on tap. */
   .flip,
   .flip__inner {
-    min-height: 240px;
+    min-height: 0;
+  }
+  .flip__inner {
+    display: grid;
+  }
+  .flip__face {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    padding: 24px 22px;
+  }
+  .flip__title {
+    margin: 8px 0 16px;
+    font-size: 23px;
+    overflow-wrap: anywhere;
+  }
+  .flip__front .chips {
+    margin-top: 0;
+  }
+  .flip__text {
+    font-size: 15.5px;
+  }
+  .flip .chip {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  .flip__hint {
+    margin-top: 16px;
+  }
+
+  /* Gradient-clipped text can vanish on mobile browsers (notably iOS
+     Safari) while it's animated in 3D, so use solid colours here. */
+  .hero__line:first-child .wi {
+    background: none;
+    color: #f3f1ff;
+    -webkit-text-fill-color: #f3f1ff;
+    text-shadow: 0 2px 24px rgba(139, 123, 255, 0.55);
+  }
+  .sec-title .w:last-child .wi,
+  .hero__role em {
+    background: none;
+    color: var(--cyan);
+    -webkit-text-fill-color: var(--cyan);
+  }
+  .hero__line--outline .wi {
+    -webkit-text-stroke-width: 1.2px;
   }
   .sec-head--right {
     text-align: left;
